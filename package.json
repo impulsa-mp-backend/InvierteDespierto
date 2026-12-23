@@ -1,0 +1,15 @@
+{
+  "name": "invierte-despierto-checkout-pro-production",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Backend Node.js de producción de Invierte Despierto con Mercado Pago Checkout Pro y MongoDB Atlas",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "mongoose": "^8.19.0"
+  }
+}

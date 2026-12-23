@@ -1,0 +1,35 @@
+INVIERTE DESPIERTO · inviertedespierto.cl — Checkout Pro de Mercado Pago
+=======================================================================
+
+Misma estructura que Impulsa Ideas (backend Node.js sin Express + MongoDB Atlas),
+adaptada solo para Invierte Despierto. No contiene planes, productos ni textos de Impulsa Ideas.
+
+Estructura
+- server.js                  Servidor HTTP, rutas, validación de configuración productiva.
+- services/mercadopago.js    Planes CLP, creación de preferencia (Checkout Pro) y consulta de pagos.
+- routes/mercadopagoWebhook.js  Webhook firmado (x-signature) que confirma pagos y actualiza la orden.
+- routes/formSubmission.js   Envío del formulario de diagnóstico por Resend con adjuntos.
+- models/Order.js            Orden en MongoDB (colección propia: invierte_despierto_orders).
+- public/                    index.html (landing y botones de pago) y formulario.html (acceso tras pago).
+
+Endpoints
+- POST /api/checkout/esencial | /api/checkout/detallado  -> crea preferencia y devuelve checkout_url.
+- POST /webhooks/mercadopago                             -> webhook de Mercado Pago.
+- GET  /api/orders/invierte-<plan>-<uuid>/status         -> estado de la orden (autoriza formulario).
+- POST /api/formulario/enviar                            -> JSON con respuestas + adjuntos base64.
+- GET  /health                                           -> salud del servicio.
+
+Planes (validados en servidor, nunca desde el navegador)
+- esencial:  Informe Esencial  $99.900 CLP
+- detallado: Informe Detallado $149.000 CLP
+
+Flujo
+1. El cliente pulsa "Quiero el Esencial/Detallado" en index.html.
+2. El backend crea la orden en MongoDB y la preferencia; el navegador va a Mercado Pago (init_point).
+3. Mercado Pago notifica el webhook, que consulta el pago, valida monto/moneda/live_mode y marca la orden como pagada.
+4. El cliente vuelve a formulario.html?resultado=pago_exitoso&plan=...&order=...
+5. El formulario consulta el estado de la orden hasta confirmar el pago y luego envía las respuestas a CONTACT_EMAIL.
+
+Solo producción: MP_ENVIRONMENT=production y token APP_USR-. El modo sandbox está deshabilitado.
+No cambiar los registros MX de Google Workspace.
+Invierte Despierto entrega informes/diagnósticos; no usar la palabra "asesoría".
