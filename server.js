@@ -24,7 +24,7 @@ const { handleFormSubmission } = require('./routes/formSubmission');
 const Order = require('./models/Order');
 
 const PORT = Number(process.env.PORT || 3000);
-const ROOT = path.join(__dirname, 'public');
+const ROOT = __dirname;
 const explicitFrontendBaseUrl = (process.env.FRONTEND_BASE_URL || '').trim();
 const FRONTEND_BASE_URL = (explicitFrontendBaseUrl || process.env.PUBLIC_BASE_URL || process.env.RENDER_EXTERNAL_URL || `http://localhost:${PORT}`).replace(/\/$/, '');
 const MONGODB_URI = (process.env.MONGODB_URI || '').trim();
@@ -107,12 +107,13 @@ function send(res, status, data) {
 
 function serveStatic(res, pathname) {
   const routes = {
-    '/': 'index.html',
-    '/index.html': 'index.html',
-    '/formulario.html': 'formulario.html',
-    '/favicon.png': 'favicon.png',
-    '/apple-touch-icon.png': 'apple-touch-icon.png',
-    '/og.jpg': 'og.jpg',
+    '/': 'public/index.html',
+    '/index.html': 'public/index.html',
+    '/formulario.html': 'public/formulario.html',
+    '/favicon.png': 'public/favicon.png',
+    '/apple-touch-icon.png': 'public/apple-touch-icon.png',
+    '/og.jpg': 'public/og.jpg',
+    '/vendor/html2pdf.bundle.min.js': 'vendor/html2pdf.bundle.min.js',
   };
   const relative = routes[pathname];
   if (!relative) return send(res, 404, { error: 'No encontrado.' });
@@ -120,7 +121,7 @@ function serveStatic(res, pathname) {
   fs.readFile(file, (err, content) => {
     if (err) return send(res, 404, { error: 'Archivo no encontrado.' });
     const ext = path.extname(file).toLowerCase();
-    const types = { '.html': 'text/html; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg' };
+    const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg' };
     res.writeHead(200, { 'Content-Type': types[ext] || 'application/octet-stream', 'Cache-Control': 'no-store' });
     res.end(content);
   });
