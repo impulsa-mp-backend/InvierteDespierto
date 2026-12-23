@@ -1,0 +1,31 @@
+services:
+  - type: web
+    name: prod-invierte-despierto
+    runtime: node
+    plan: starter
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: NODE_ENV
+        value: production
+      - key: MP_ENVIRONMENT
+        value: production
+      - key: MP_ACCESS_TOKEN
+        sync: false
+      - key: MP_WEBHOOK_SECRET
+        sync: false
+      - key: MONGODB_URI
+        sync: false
+      - key: FRONTEND_BASE_URL
+        value: https://inviertedespierto.cl
+      - key: MP_WEBHOOK_URL
+        value: https://inviertedespierto.cl/webhooks/mercadopago
+      - key: CONTACT_EMAIL
+        value: contacto@inviertedespierto.cl
+      - key: RESEND_API_KEY
+        sync: false
+      - key: RESEND_FROM_EMAIL
+        sync: false
