@@ -3,7 +3,7 @@ const Order = require('../models/Order');
 
 const PLANS = Object.freeze({
   esencial: { name: 'Informe Esencial', title: 'Informe Esencial · Invierte Despierto', amount: 99900, returnPath: '/formulario.html' },
-  detallado: { name: 'Informe Detallado', title: 'Informe Detallado · Invierte Despierto', amount: 210, returnPath: '/formulario.html' },
+  detallado: { name: 'Informe Detallado', title: 'Informe Detallado · Invierte Despierto', amount: 149000, returnPath: '/formulario.html' },
 });
 const FALLBACK_PATH = '/index.html#precio';
 const EXTERNAL_REFERENCE_PATTERN = /^invierte-(esencial|detallado)-[a-f0-9-]{36}$/i;
