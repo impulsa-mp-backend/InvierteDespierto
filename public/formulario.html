@@ -1,0 +1,396 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Formulario Invierte Despierto</title>
+<link rel="icon" type="image/png" href="/favicon.png"><meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,600;1,8..60,400&display=swap">
+<style>
+:root{
+  --bg:#FFFFFF; --band:#0B2A4A; --card:#FFFFFF; --fg:#0B2A4A; --muted:#5A6B7D; --line:#D6ECFA;
+  --field:#FFFFFF; --soft:#EEF7FD; --accent:#3BA7E5; --accent2:#1F6FB2; --onaccent:#FFFFFF; --err:#C8324B;
+  --serif:"Source Serif 4", Georgia, serif; --sans:"IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#071C31;--card:#0B2A4A;--fg:#EAF4FC;--muted:#9FB6CC;--line:#1C4469;--field:#0A2540;--soft:#123556;--accent2:#7CC3EE;--err:#FF7A90;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#071C31;--card:#0B2A4A;--fg:#EAF4FC;--muted:#9FB6CC;--line:#1C4469;--field:#0A2540;--soft:#123556;--accent2:#7CC3EE;--err:#FF7A90;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:16px;line-height:1.55}
+.hero{background:var(--band);color:#fff}
+.hero-in,.wrap{max-width:780px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.hero-in{padding-block:34px 36px;display:grid;gap:14px}
+.lbox{display:inline-flex;align-items:center;gap:10px;background:#fff;border-radius:10px;padding:8px 16px 8px 12px;justify-self:start}
+.lbox svg{width:46px;height:33px}
+.lbox span{font-size:20px;color:#0B2A4A}.lbox b{color:#3BA7E5}
+.eyebrow{font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:#7CC3EE}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(30px,6vw,44px);line-height:1.08;margin:0;text-wrap:balance}
+h1 em{font-style:italic;font-weight:400;color:#3BA7E5}
+.hero p{margin:0;color:#C9DCEF;max-width:60ch}
+.meta{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;color:#C9DCEF}
+.meta span{border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:4px 12px}
+.wrap{padding-block:0 64px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding-block:10px;border-bottom:1px solid var(--line)}
+.bar-in{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--muted)}
+.track{flex:1;height:8px;border-radius:99px;background:var(--soft);overflow:hidden}
+.fill{height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .3s}
+.pct{font-variant-numeric:tabular-nums;font-weight:600;color:var(--fg);min-width:3.5ch;text-align:right}
+section.sec{padding-block:34px 10px;display:grid;gap:20px;border-bottom:1px solid var(--line)}
+.sec-h{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;align-items:baseline}
+.num{font-family:var(--serif);font-size:38px;line-height:1;color:var(--accent)}
+.sec-h h2{font-family:var(--serif);font-weight:600;font-size:25px;margin:0}
+.sec-h p{grid-column:2;margin:0;color:var(--muted);font-size:14px}
+.f{display:grid;gap:7px;min-width:0}
+.f>label,.f>.lbl{font-weight:600;font-size:15px}
+.req{color:var(--err);margin-left:2px}
+.hint{font-size:13px;color:var(--muted);margin-top:-3px}
+input[type=text],input[type=email],input[type=tel],input[type=date],select,textarea{width:100%;font:inherit;font-size:15px;color:var(--fg);background:var(--field);border:1.5px solid var(--line);border-radius:8px;padding:11px 13px}
+textarea{min-height:92px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--soft)}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.chip span{display:inline-block;border:1.5px solid var(--line);background:var(--field);border-radius:999px;padding:7px 14px;font-size:14px;cursor:pointer;user-select:none}
+.chip input:checked+span{background:var(--accent);border-color:var(--accent);color:var(--onaccent)}
+.chip input:focus-visible+span{box-shadow:0 0 0 3px var(--soft);border-color:var(--accent)}
+.f.bad input,.f.bad select,.f.bad textarea,.f.bad .chips span{border-color:var(--err)}
+.errmsg{font-size:13px;color:var(--err);display:none}.f.bad .errmsg{display:block}
+.proj{border:1.5px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:12px;background:var(--card)}
+.proj-h{display:flex;justify-content:space-between;align-items:center}
+.proj-h b{font-family:var(--serif);font-size:19px;color:var(--accent2)}
+.proj .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.proj label{font-size:13px;font-weight:600;display:grid;gap:4px}
+.rm{background:none;border:0;color:var(--muted);font:inherit;font-size:13px;cursor:pointer;text-decoration:underline}
+.add{justify-self:start}
+.mode{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.mode label{border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;cursor:pointer;display:flex;gap:10px;align-items:flex-start;font-size:14px;background:var(--field)}
+.mode label b{display:block;font-size:15px}
+.mode label span{color:var(--muted)}
+.mode input{margin-top:4px;accent-color:var(--accent)}
+.mode label:has(input:checked){border-color:var(--accent);box-shadow:0 0 0 3px var(--soft)}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:22px;text-align:center;display:grid;gap:8px;justify-items:center;background:var(--soft);cursor:pointer}
+.drop.over{border-color:var(--accent)}
+.drop b{font-size:15px}.drop span{font-size:13px;color:var(--muted)}
+.drop input{position:absolute;width:1px;height:1px;opacity:0}
+.files{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.files li{display:flex;justify-content:space-between;gap:10px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:14px;background:var(--field)}
+.files li span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.files li small{color:var(--muted);flex:none}
+.fnote{font-size:13px;color:var(--muted);margin:0}
+.consent{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--muted)}
+.consent input{margin-top:4px;width:18px;height:18px;accent-color:var(--accent)}
+.actions{padding-block:26px 0;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+button,.btn{font:inherit;font-weight:600;font-size:15px;border-radius:999px;padding:12px 22px;cursor:pointer;border:1.5px solid transparent;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.primary{background:var(--accent);color:#fff}
+.ghost{background:transparent;color:var(--accent2);border-color:var(--line)}
+.navy{background:var(--band);color:#fff}
+button:focus-visible,.btn:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.saved{font-size:13px;color:var(--muted)}
+.done{margin-top:30px;background:var(--soft);border-radius:14px;padding:22px;display:grid;gap:14px}
+.done h3{font-family:var(--serif);font-size:23px;margin:0}
+.done ol{margin:0;padding-left:20px;color:var(--muted);font-size:14px}
+.done pre{margin:0;max-height:300px;overflow:auto;background:var(--field);border:1px solid var(--line);border-radius:8px;padding:14px;font-size:13px;white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,Menlo,monospace}
+.contact{font-size:14px;color:var(--muted);margin:0}.contact b{color:var(--fg);user-select:all}
+.errsum{color:var(--err);font-size:14px;font-weight:600}
+#form,.bar{display:none}
+.payment-gate{margin:26px 0;padding:20px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
+.payment-gate a{color:var(--accent2);font-weight:700}
+</style></head><body>
+<header class="hero"><div class="hero-in">
+  <div class="lbox"><svg viewBox="0 0 64 46"><path d="M8 43 V20 L32 4 L56 20 V43 Z" fill="none" stroke="#0B2A4A" stroke-width="3" stroke-linejoin="round"/><path d="M14 29 Q22 21 30 29 Q22 37 14 29Z" fill="#3BA7E5"/><path d="M34 29 Q42 21 50 29 Q42 37 34 29Z" fill="#3BA7E5"/><circle cx="23" cy="29" r="2.8" fill="#0B2A4A"/><circle cx="43" cy="29" r="2.8" fill="#0B2A4A"/></svg><span>Invierte<b>Despierto</b></span></div>
+  <div class="eyebrow">Formulario de diagnóstico</div>
+  <h1>Cuéntanos qué estás evaluando <em>antes del sí.</em></h1>
+  <p><b>¡Gracias por tu compra!</b> Con estas respuestas comparamos tus proyectos con un mismo método y según tu realidad. Mientras más precisos sean los datos, más certero será tu diagnóstico.</p>
+  <div class="meta"><span>10 a 15 minutos</span><span>Hasta 10 proyectos</span><span>Tu información es confidencial</span></div>
+</div></header>
+<div class="wrap">
+  <div class="payment-gate" id="paymentGate" role="status">Validando que el pago esté aprobado…</div>
+  <div class="bar"><div class="bar-in"><span>Avance</span><div class="track"><div class="fill" id="fill"></div></div><span class="pct" id="pct">0%</span></div></div>
+  <form id="form" novalidate></form>
+  <div class="done" id="done" hidden>
+    <h3>Enviar tu formulario</h3>
+    <p class="contact" style="margin:0 0 10px">Tus respuestas y los archivos seleccionados se enviarán de forma segura al equipo. El plazo de entrega comienza cuando confirmemos la recepción.</p>
+    <ol><li>Revisa las respuestas que completaste.</li><li>Presiona <b>Enviar formulario</b>. Recibirás una confirmación al finalizar.</li></ol>
+    <p class="contact" id="filesrem" hidden style="background:var(--card);border:1.5px solid var(--accent);border-radius:10px;padding:12px 14px;color:var(--fg)"></p>
+    <p class="contact" id="contact"></p>
+    <div class="actions" style="padding:0">
+      <span class="saved" id="copymsg" role="status"></span>
+    </div>
+    <pre id="out" tabindex="0"></pre>
+  </div>
+</div>
+<script>
+const WHATSAPP = "56933167592";            // ej: "56912345678" (sin +)
+const EMAIL = "contacto@inviertedespierto.cl";
+const opt = s => s.split("|");
+const SECTIONS = [
+ {t:"Tus datos", s:"Para saber a quién le enviamos el diagnóstico.", f:[
+  {id:"plan", type:"radio", l:"¿Qué informe contrataste?", req:1, o:opt("Informe Esencial · $99.900 · máx. 3 días hábiles|Informe Detallado · $149.000 · máx. 5 días hábiles")},
+  {row:[
+   {id:"nombre", type:"text", l:"Nombre y apellido", req:1, ph:"Ej: Andrea Muñoz"},
+   {id:"email", type:"email", l:"Correo donde recibirás el informe", req:1, ph:"Ej: andrea@correo.cl"}]},
+  {row:[
+   {id:"whatsapp", type:"tel", l:"WhatsApp", req:1, ph:"Ej: +56 9 1234 5678"},
+   {id:"comuna", type:"text", l:"Comuna donde vives", ph:"Ej: Providencia"}]},
+  {id:"pedido", type:"text", l:"N° de pedido o comprobante de pago", h:"Opcional, nos ayuda a ubicar tu compra.", ph:"Ej: #2031"},
+  {id:"origen", type:"radio", l:"¿Cómo nos conociste?", o:opt("Instagram|TikTok|Facebook|Google|Recomendación|Otro")}
+ ]},
+ {t:"Tu objetivo", s:"El mejor proyecto depende de para qué lo quieres.", f:[
+  {id:"objetivo", type:"radio", l:"¿Para qué compras?", req:1, o:opt("Arrendar y tener renta mensual|Ganar plusvalía y vender después|Vivir en él|Renta y plusvalía por igual")},
+  {id:"experiencia", type:"radio", l:"¿Cuántas propiedades tienes hoy?", req:1, o:opt("Ninguna, es mi primera|1 propiedad|2 o más propiedades")},
+  {id:"horizonte", type:"radio", l:"¿Por cuánto tiempo piensas mantenerla?", req:1, o:opt("Menos de 5 años|5 a 10 años|Más de 10 años|No lo sé aún")},
+  {id:"entrega", type:"radio", l:"¿Qué tipo de entrega prefieres?", req:1, o:opt("Entrega inmediata|Entrega futura (en verde o en blanco)|Me da lo mismo")},
+  {id:"arriendo", type:"radio", l:"Si vas a arrendar, ¿de qué forma?", o:opt("Arriendo tradicional|Renta corta (tipo Airbnb)|Abierto a ambas|No voy a arrendar")}
+ ]},
+ {t:"Tu capacidad financiera", s:"Para revisar qué proyectos calzan con tu bolsillo, hoy y en los próximos años.", f:[
+  {row:[
+   {id:"capital", type:"select", l:"Capital disponible para el pie", req:1, o:opt("Menos de $5.000.000|$5.000.000 a $10.000.000|$10.000.000 a $20.000.000|$20.000.000 a $40.000.000|Más de $40.000.000")},
+   {id:"cuota", type:"select", l:"Cuánto puedes pagar al mes, como máximo", req:1, h:"Considera dividendo, cuotas del pie y gastos.", o:opt("Menos de $300.000|$300.000 a $500.000|$500.000 a $800.000|$800.000 a $1.200.000|Más de $1.200.000")}]},
+  {row:[
+   {id:"renta", type:"select", l:"Renta líquida mensual del hogar", o:opt("Menos de $1.500.000|$1.500.000 a $2.500.000|$2.500.000 a $4.000.000|$4.000.000 a $6.000.000|Más de $6.000.000|Prefiero no decirlo")},
+   {id:"trabajo", type:"radio", l:"Situación laboral", o:opt("Dependiente|Independiente|Mixto|Otro")}]},
+  {id:"credito", type:"radio", l:"¿Tienes preaprobación de crédito hipotecario?", req:1, o:opt("Sí|En proceso|No")},
+  {id:"compra_con", type:"radio", l:"¿Compras solo o con alguien más?", o:opt("Solo|Con pareja|Con socio o familiar")}
+ ]},
+ {t:"Tus preferencias", s:"Lo que para ti es importante y lo que descartas.", f:[
+  {id:"comunas", type:"text", l:"Comunas que te interesan", ph:"Ej: Ñuñoa, Santiago Centro, San Miguel"},
+  {id:"tipologia", type:"check", l:"Tipología que buscas", o:opt("Estudio|1 dormitorio|2 dormitorios 1 baño|2 dormitorios 2 baños|3 dormitorios|Abierto a opciones")},
+  {id:"extras", type:"check", l:"¿Necesitas alguno de estos?", o:opt("Estacionamiento|Bodega|Cerca del metro|Áreas comunes|Ninguno en especial")},
+  {id:"imprescindible", type:"textarea", l:"¿Qué es imprescindible para ti?", ph:"Ej: Que el dividendo no supere $450.000 y que esté a menos de 10 minutos del metro."},
+  {id:"descartas", type:"textarea", l:"¿Qué descartas sí o sí?", ph:"Ej: Entregas después de 2028 o edificios de más de 300 departamentos."}
+ ]},
+ {t:"Tus proyectos", s:"Hasta 10 proyectos. Escríbelos, adjunta los archivos que te enviaron o haz ambas cosas.", f:[
+  {id:"proyectos", type:"projects", l:"Proyectos a comparar", req:1}
+ ]},
+ {t:"Lo que te ofrecieron", s:"Las condiciones comerciales cambian mucho el resultado.", f:[
+  {id:"beneficios", type:"textarea", l:"Bonos, descuentos o beneficios que te ofrecieron", ph:"Ej: Proyecto Norte: bono pie 15% y pie en 48 cuotas. Proyecto Sur: arriendo garantizado 12 meses."},
+  {id:"compromiso", type:"radio", l:"¿Ya firmaste algo?", req:1, o:opt("No, aún nada|Pagué una reserva|Firmé una promesa")},
+  {id:"plazo", type:"date", l:"¿Tienes una fecha límite para decidir?", h:"Opcional. Si te están presionando con un plazo, cuéntanos."}
+ ]},
+ {t:"Tus dudas", s:"Lo que quieres que el diagnóstico te responda.", f:[
+  {id:"favorito", type:"textarea", l:"Hoy, ¿cuál te gusta más y por qué?", ph:"Ej: Proyecto Centro, porque está al lado del metro y el pie es más bajo."},
+  {id:"preocupa", type:"textarea", l:"¿Qué te preocupa o te genera dudas?", req:1, ph:"Ej: No sé si el arriendo que me prometen es real o si voy a tener que poner plata todos los meses."},
+  {id:"pregunta", type:"textarea", l:"Si el informe respondiera una sola pregunta, ¿cuál sería?", ph:"Ej: ¿Cuál de estos proyectos me deja el mejor flujo mensual?"}
+ ]},
+ {t:"Documentos y cierre", s:"Cotizaciones, brochures y simulaciones nos ayudan a verificar las cifras.", f:[
+  {id:"links", type:"textarea", l:"Links a cotizaciones, brochures o carpetas", h:"Puedes compartir una carpeta de Google Drive o enviarnos los archivos por WhatsApp después.", ph:"Ej: drive.google.com/…"},
+  {id:"comentarios", type:"textarea", l:"¿Algo más que debamos saber?", ph:"Ej: En dos años quiero comprar una segunda propiedad."},
+  {id:"consent", type:"consent", l:"Acepto que Invierte Despierto use esta información solo para preparar mi diagnóstico y contactarme sobre él.", req:1}
+ ]}
+];
+const PROJ_FIELDS = [
+  ["nombre","Proyecto","Ej: Edificio Parque Norte"],
+  ["comuna","Comuna","Ej: Ñuñoa"],
+  ["inmobiliaria","Inmobiliaria","Ej: Inmobiliaria Andes"],
+  ["origen","Quién te lo presentó","Inmobiliaria, broker o marketplace (y su nombre)"],
+  ["unidad","Unidad o tipología","Ej: 2D2B, depto 804"],
+  ["precio","Precio en UF","Ej: UF 3.950"],
+  ["entrega","Entrega","Ej: Inmediata / junio 2027"],
+  ["link","Link o archivo","Ej: link a la cotización"]
+];
+
+const form = document.getElementById("form");
+let PAID_ORDER = "";
+let PAID_PLAN = "";
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ALL = [];
+const MAXP = 10;
+function projHTML(i){
+  return `<div class="proj" data-p="${i}"><div class="proj-h"><b>Proyecto ${i+1}</b>${i>0?`<button type="button" class="rm" data-rm="${i}">Quitar</button>`:""}</div><div class="g">${PROJ_FIELDS.map(([k,l,ph])=>`<label>${l}${k==="nombre"&&i===0?'<span class="req">*</span>':""}<input type="text" id="p${i}_${k}" placeholder="${esc(ph)}"></label>`).join("")}</div></div>`;
+}
+function fieldHTML(x){
+  ALL.push(x);
+  const r = x.req ? '<span class="req">*</span>' : '';
+  const hint = x.h ? `<div class="hint">${esc(x.h)}</div>` : '';
+  const err = `<div class="errmsg">${x.type==="consent"?"Debes aceptar para continuar.":x.type==="projects"?"Agrega al menos el nombre de un proyecto.":"Completa este campo."}</div>`;
+  if(x.type==="projects") return `<div class="f" data-f="${x.id}">
+  <div class="lbl">¿Cómo prefieres entregarnos tus proyectos?</div>
+  <div class="mode" role="radiogroup">
+   <label><input type="radio" name="pmode" id="pm_w" value="w" checked><div><b>Escribirlos</b><span>Completo los datos de cada proyecto.</span></div></label>
+   <label><input type="radio" name="pmode" id="pm_a" value="a"><div><b>Adjuntar archivos</b><span>Subo las cotizaciones o brochures que me enviaron.</span></div></label>
+   <label><input type="radio" name="pmode" id="pm_b" value="b"><div><b>Ambas</b><span>Escribo lo principal y adjunto los archivos.</span></div></label>
+  </div>
+  <div id="wbox"><div id="projs" style="display:grid;gap:12px"></div><button type="button" class="ghost add" id="addp" style="margin-top:12px">+ Agregar otro proyecto</button></div>
+  <div id="abox" hidden style="display:grid;gap:10px">
+   <label class="drop" id="drop" for="filein"><b>Toca para adjuntar o arrastra tus archivos aquí</b><span>Cotizaciones, brochures, simulaciones o capturas de pantalla (PDF o imagen)</span><input type="file" id="filein" multiple accept=".pdf,image/*,.doc,.docx,.xls,.xlsx"></label>
+   <ul class="files" id="flist"></ul>
+   <p class="fnote">Los archivos se enviarán junto con tus respuestas al presionar Enviar formulario.</p>
+  </div>
+  <div class="errmsg">Escribe al menos un proyecto o adjunta al menos un archivo.</div></div>`;
+  if(x.type==="radio"||x.type==="check"){
+    const t = x.type==="radio"?"radio":"checkbox";
+    return `<div class="f" data-f="${x.id}"><div class="lbl" id="l_${x.id}">${esc(x.l)}${r}</div>${hint}<div class="chips" role="group" aria-labelledby="l_${x.id}">${x.o.map((o,i)=>`<label class="chip"><input type="${t}" name="${x.id}" id="${x.id}_${i}" value="${esc(o)}"><span>${esc(o)}</span></label>`).join("")}</div>${err}</div>`;
+  }
+  if(x.type==="consent") return `<div class="f" data-f="${x.id}"><label class="consent"><input type="checkbox" id="${x.id}"><span>${esc(x.l)}${r}</span></label>${err}</div>`;
+  let ctl;
+  if(x.type==="textarea") ctl = `<textarea id="${x.id}" placeholder="${esc(x.ph||"")}"></textarea>`;
+  else if(x.type==="select") ctl = `<select id="${x.id}"><option value="">Elige una opción</option>${x.o.map(o=>`<option>${esc(o)}</option>`).join("")}</select>`;
+  else ctl = `<input type="${x.type}" id="${x.id}" placeholder="${esc(x.ph||"")}">`;
+  return `<div class="f" data-f="${x.id}"><label for="${x.id}">${esc(x.l)}${r}</label>${hint}${ctl}${err}</div>`;
+}
+form.innerHTML = SECTIONS.map((s,i)=>{
+  const body = s.f.map(x => x.row ? `<div class="row">${x.row.map(fieldHTML).join("")}</div>` : fieldHTML(x)).join("");
+  return `<section class="sec"><div class="sec-h"><span class="num">${String(i+1).padStart(2,"0")}</span><h2>${esc(s.t)}</h2><p>${esc(s.s)}</p></div>${body}</section>`;
+}).join("") + `<div class="actions"><button type="submit" class="primary">Revisar y enviar</button><span class="saved" id="saved" role="status"></span></div><p class="errsum" id="errsum" hidden></p>`;
+
+let nProj = 3; let FILES = [];
+const pmode = ()=> (form.querySelector('input[name=pmode]:checked')||{}).value||"w";
+function plan(){ const v=(form.querySelector('input[name="plan"]:checked')||{}).value||""; return /^Informe Detallado/.test(v)?"detallado":(/^Informe Esencial/.test(v)?"esencial":""); }
+function blobToBase64(blob){ return new Promise((ok,err)=>{ const r=new FileReader(); r.onload=()=>{ ok(String(r.result||"").split(",")[1]||""); }; r.onerror=()=>err(new Error("No se pudo leer el archivo.")); r.readAsDataURL(blob); }); }
+function applyMode(){ const m=pmode(); document.getElementById("wbox").hidden = m==="a"; document.getElementById("abox").hidden = m==="w"; }
+function fmtSize(b){ return b>1048576 ? (b/1048576).toFixed(1)+" MB" : Math.max(1,Math.round(b/1024))+" KB"; }
+function drawFiles(){ document.getElementById("flist").innerHTML = FILES.map((f,i)=>`<li><span>${esc(f.name)}</span><small>${fmtSize(f.size)} · <button type="button" class="rm" data-rf="${i}">Quitar</button></small></li>`).join(""); refresh(); }
+function addFiles(list){ [...list].forEach(f=>{ if(!FILES.some(g=>g.name===f.name&&g.size===f.size)) FILES.push({name:f.name,size:f.size,file:f}); }); drawFiles(); }
+function projData(){ const out=[]; for(let i=0;i<nProj;i++){ const o={}; PROJ_FIELDS.forEach(([k])=>{const e=document.getElementById(`p${i}_${k}`); o[k]=e?e.value.trim():""}); out.push(o);} return out; }
+function drawProjs(data){
+  const box = document.getElementById("projs");
+  box.innerHTML = Array.from({length:nProj},(_,i)=>projHTML(i)).join("");
+  (data||[]).forEach((o,i)=>{ if(i<nProj) PROJ_FIELDS.forEach(([k])=>{const e=document.getElementById(`p${i}_${k}`); if(e) e.value=o[k]||""}); });
+  document.getElementById("addp").hidden = nProj>=MAXP;
+}
+form.addEventListener("change", e=>{ if(e.target.name==="pmode"){ applyMode(); refresh(); save(); } if(e.target.id==="filein"){ addFiles(e.target.files); e.target.value=""; } });
+const dz=()=>document.getElementById("drop");
+["dragenter","dragover"].forEach(ev=>document.addEventListener(ev,e=>{ if(e.target.closest&&e.target.closest("#drop")){ e.preventDefault(); dz().classList.add("over"); } }));
+["dragleave","drop"].forEach(ev=>document.addEventListener(ev,e=>{ if(e.target.closest&&e.target.closest("#drop")){ e.preventDefault(); dz().classList.remove("over"); if(ev==="drop"&&e.dataTransfer) addFiles(e.dataTransfer.files); } }));
+document.addEventListener("click", e=>{
+  if(e.target.dataset && e.target.dataset.rf!==undefined){ e.preventDefault(); FILES.splice(+e.target.dataset.rf,1); drawFiles(); return; }
+  if(e.target.id==="addp" && nProj<MAXP){ const d=projData(); nProj++; drawProjs(d); document.getElementById(`p${nProj-1}_nombre`).focus(); refresh(); save(); }
+  const rm = e.target.dataset && e.target.dataset.rm;
+  if(rm!==undefined){ const d=projData(); d.splice(+rm,1); nProj=Math.max(1,nProj-1); drawProjs(d); refresh(); save(); }
+});
+
+function val(x){
+  if(x.type==="projects"){ const m=pmode(); const w=m!=="a" && projData().some(p=>p.nombre); const a=m!=="w" && FILES.length>0; return (w||a) ? "ok" : ""; }
+  if(x.type==="radio") return (form.querySelector(`input[name="${x.id}"]:checked`)||{}).value||"";
+  if(x.type==="check") return [...form.querySelectorAll(`input[name="${x.id}"]:checked`)].map(e=>e.value).join(", ");
+  if(x.type==="consent") return form.querySelector("#"+x.id).checked ? "Sí" : "";
+  return form.querySelector("#"+x.id).value.trim();
+}
+function refresh(){
+  const req = ALL.filter(x=>x.req); const ok = req.filter(x=>val(x)).length;
+  const p = Math.round(ok/req.length*100);
+  document.getElementById("fill").style.width = p+"%"; document.getElementById("pct").textContent = p+"%";
+}
+let KEY="invierte_despierto_form_v1";
+function save(){ const d={n:nProj,p:projData(),m:pmode()}; ALL.forEach(x=>{ if(x.type!=="projects") d[x.id]=val(x) });
+  try{ localStorage.setItem(KEY, JSON.stringify(d)); document.getElementById("saved").textContent="Borrador guardado"; }catch(e){} }
+function load(){ let d; try{ d=JSON.parse(localStorage.getItem(KEY)||"null"); }catch(e){}
+  if(!d){ drawProjs(); return; }
+  nProj = Math.min(MAXP, Math.max(1, d.n||3)); drawProjs(d.p); if(d.m){ const r=document.getElementById("pm_"+d.m); if(r) r.checked=true; }
+  ALL.forEach(x=>{ const v=d[x.id]; if(!v || x.type==="projects") return;
+    if(x.type==="radio"){ const e=[...form.querySelectorAll(`input[name="${x.id}"]`)].find(e=>e.value===v); if(e) e.checked=true; }
+    else if(x.type==="check"){ const vs=v.split(", "); form.querySelectorAll(`input[name="${x.id}"]`).forEach(e=>e.checked=vs.includes(e.value)); }
+    else if(x.type==="consent") form.querySelector("#"+x.id).checked=true;
+    else form.querySelector("#"+x.id).value=v; });
+}
+let tm; form.addEventListener("input", e=>{ const f=e.target.closest(".f"); if(f) f.classList.remove("bad"); refresh(); clearTimeout(tm); tm=setTimeout(save,400); });
+
+function summary(){
+  let out = "FORMULARIO INVIERTE DESPIERTO\n";
+  SECTIONS.forEach(s=>{
+    const lines=[];
+    s.f.flatMap(x=>x.row||[x]).forEach(x=>{
+      if(x.type==="consent") return;
+      if(x.type==="projects"){ if(pmode()!=="w" && FILES.length) lines.push(`Archivos adjuntos (${FILES.length}): ` + FILES.map(f=>f.name).join(", ") + " — adjuntos a este envío"); if(pmode()==="a") return; projData().filter(p=>p.nombre).forEach((p,i)=>{ lines.push(`Proyecto ${i+1}: ` + PROJ_FIELDS.filter(([k])=>p[k]).map(([k,l])=>k==="nombre"?p[k]:`${l}: ${p[k]}`).join(" | ")); }); return; }
+      const v=val(x); if(v) lines.push(`• ${x.l}: ${v}`);
+    });
+    if(lines.length) out += `\n== ${s.t.toUpperCase()} ==\n` + lines.join("\n") + "\n";
+  });
+  return out + `\nConsentimiento: ${val(ALL.find(x=>x.id==="consent"))||"No"}`;
+}
+form.addEventListener("submit", async e=>{
+  e.preventDefault(); let first=null, miss=0;
+  ALL.forEach(x=>{ const f=form.querySelector(`[data-f="${x.id}"]`); const bad = !!(x.req && !val(x)); f.classList.toggle("bad",bad); if(bad){miss++; first=first||f;} });
+  const es=document.getElementById("errsum");
+  if(miss){ es.hidden=false; es.textContent=`Faltan ${miss} ${miss===1?"respuesta obligatoria":"respuestas obligatorias"}. Están marcadas en rojo.`;
+    first.scrollIntoView({behavior:"smooth",block:"center"}); const c=first.querySelector("input,select,textarea"); if(c) c.focus({preventScroll:true}); return; }
+  if(!PAID_ORDER){ es.hidden=false; es.textContent="No se validó el pago. No se enviaron tus respuestas."; return; }
+  const selectedPlan=plan();
+  if(!selectedPlan){ es.hidden=false; es.textContent="Indica qué informe contrataste."; return; }
+  if(selectedPlan!==PAID_PLAN){ es.hidden=false; es.textContent="El informe seleccionado no coincide con el pago registrado. Si crees que es un error, escríbenos por WhatsApp."; return; }
+  es.hidden=true;
+  const txt=summary();
+  const sendButton=form.querySelector('button[type="submit"]');
+  const saved=document.getElementById("saved");
+  sendButton.disabled=true; sendButton.textContent="Enviando…"; saved.textContent="Enviando respuestas y documentos…";
+  try{
+    const files=[]; let total=0;
+    for(const f of FILES){ if(!f.file) continue;
+      if(f.size>8*1024*1024) throw new Error(`El archivo "${f.name}" supera los 8 MB.`);
+      total+=f.size; if(total>25*1024*1024) throw new Error("Los adjuntos superan el máximo total de 25 MB.");
+      files.push({name:f.file.name,type:f.file.type,base64:await blobToBase64(f.file)}); }
+    const response=await fetch("/api/formulario/enviar",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},
+      body:JSON.stringify({orderRef:PAID_ORDER,planKey:selectedPlan,customerName:document.getElementById("nombre").value.trim(),customerEmail:document.getElementById("email").value.trim(),answers:txt,files})});
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok||!data.sent) throw new Error(data.error||"No se pudo enviar el formulario.");
+    form.style.display="none"; document.querySelector(".bar").style.display="none";
+    const done=document.getElementById("done");
+    done.innerHTML=`<h3>¡Formulario recibido!</h3><p class="contact">Recibimos tus respuestas${files.length?` y ${files.length} ${files.length===1?"documento":"documentos"}`:""}. Si necesitamos algo más, te escribiremos a tu correo.</p><p class="contact">El plazo de entrega de tu informe empieza desde la recepción de este formulario. Si tienes dudas, escríbenos a <a href="mailto:${EMAIL}">${EMAIL}</a> o por WhatsApp al +56 9 3316 7592.</p>`;
+    done.hidden=false; done.scrollIntoView({behavior:"smooth",block:"start"});
+    try{localStorage.removeItem(KEY);}catch{}
+  }catch(err){
+    es.hidden=false; es.textContent=err.message+" Tus respuestas permanecen en esta página; vuelve a intentar.";
+    sendButton.disabled=false; sendButton.textContent="Enviar formulario"; saved.textContent="";
+  }
+});
+
+/* Acceso al formulario: solo con una orden pagada (estado confirmado por el webhook de Mercado Pago). */
+let gateRun = 0;
+const VALID_ORDER = /^invierte-(esencial|detallado)-[a-f0-9-]{36}$/i;
+const MAX_CHECKS = 30;
+async function authorizePaidOrder(){
+  const run = ++gateRun;
+  const gate=document.getElementById("paymentGate");
+  const params=new URLSearchParams(location.search);
+  const orderRef=params.get("order");
+  if(!orderRef || !VALID_ORDER.test(orderRef)){
+    gate.innerHTML='El formulario se habilita después de confirmar el pago. <a href="/#precio">Volver a informes y precios</a>'; return;
+  }
+  const cameFromCheckout = params.get("resultado")==="pago_exitoso";
+  for(let attempt=0; attempt<MAX_CHECKS; attempt++){
+    if(run!==gateRun) return;
+    try{
+      const r=await fetch(`/api/orders/${encodeURIComponent(orderRef)}/status`,{cache:"no-store"});
+      if(run!==gateRun) return;
+      if(r.status===404){ gate.innerHTML='No encontramos esa orden. <a href="/#precio">Volver a informes y precios</a>'; return; }
+      if(r.ok){
+        const data=await r.json();
+        if(data.authorized && ["esencial","detallado"].includes(data.planKey)){
+          KEY=`invierte_despierto_form_v1_${orderRef}`;
+          load();
+          PAID_ORDER=orderRef; PAID_PLAN=data.planKey;
+          const wanted=data.planKey==="detallado"?"Informe Detallado":"Informe Esencial";
+          const option=[...document.querySelectorAll('input[name="plan"]')].find(x=>x.value.startsWith(wanted));
+          if(option){ option.checked=true; option.dispatchEvent(new Event("change",{bubbles:true})); }
+          document.querySelectorAll('input[name="plan"]').forEach(i=>i.disabled=true);
+          refresh();
+          if(cameFromCheckout){ gate.className="payment-gate"; gate.style.background="#e8f6ec"; gate.style.borderColor="#1f8a4c"; gate.style.color="#14532d"; gate.innerHTML='<b>¡Pago aprobado!</b> Completa el formulario para comenzar tu diagnóstico.'; gate.hidden=false; }
+          else gate.hidden=true;
+          form.style.display="block"; document.querySelector(".bar").style.display="block";
+          return;
+        }
+      }
+    }catch(e){ if(run!==gateRun) return; }
+    const secs = attempt<10 ? 3 : 10;
+    gate.innerHTML=`Estamos confirmando tu pago con Mercado Pago (intento ${attempt+1}/${MAX_CHECKS}). Esto puede tardar unos segundos. <a href="#" id="gateRetry">Reintentar ahora</a>`;
+    const retry=document.getElementById("gateRetry");
+    if(retry) retry.onclick=ev=>{ ev.preventDefault(); authorizePaidOrder(); };
+    await new Promise(ok=>setTimeout(ok, secs*1000));
+  }
+  if(run!==gateRun) return;
+  gate.innerHTML='Todavía no confirmamos tu pago. Si Mercado Pago ya lo muestra como aprobado, recarga esta página en unos minutos o contáctanos por WhatsApp. <a href="/#precio">Volver a informes y precios</a>';
+}
+
+load(); applyMode(); refresh(); authorizePaidOrder();
+</script><script>
+/* Marca el informe pagado según ?plan=esencial|detallado (llega desde la pasarela) */
+(function(){var q=(new URLSearchParams(location.search).get("plan")||"").toLowerCase();if(!q)return;
+ var key=q.indexOf("detall")===0?"Informe Detallado":(q.indexOf("esenc")===0?"Informe Esencial":"");if(!key)return;
+ function apply(){var e=[...document.querySelectorAll('input[name="plan"]')].find(function(x){return x.value.indexOf(key)===0});
+  if(e){e.checked=true;e.dispatchEvent(new Event("change",{bubbles:true}));e.dispatchEvent(new Event("input",{bubbles:true}));}}
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",apply);else setTimeout(apply,0);})();
+</script>
+<style>.ftr{max-width:760px;margin:40px auto 0;padding:24px 16px 40px;border-top:1px solid var(--line);color:var(--muted);font-size:14px;text-align:center}.ftr p{margin:6px 0}.ftr a{color:var(--muted)}</style>
+<footer class="ftr">
+ <p><b>Invierte Despierto</b> · <a href="mailto:contacto@inviertedespierto.cl">contacto@inviertedespierto.cl</a> · <a href="https://wa.me/56933167592" target="_blank" rel="noopener">+56 9 3316 7592</a></p>
+ <p><a href="https://www.instagram.com/inviertedespierto.cl" target="_blank" rel="noopener">Instagram</a> · <a href="https://www.tiktok.com/@invierte.despierto" target="_blank" rel="noopener">TikTok</a> · <a href="https://www.facebook.com/profile.php?id=61597098330861" target="_blank" rel="noopener">Facebook</a> · <a href="/">inviertedespierto.cl</a></p>
+</footer>
+</body></html>
