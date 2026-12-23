@@ -93,7 +93,12 @@ button:focus-visible,.btn:focus-visible{outline:2px solid var(--accent);outline-
 #form,.bar{display:none}
 .payment-gate{margin:26px 0;padding:20px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
 .payment-gate a{color:var(--accent2);font-weight:700}
+body.pdf-generating{background:#f4f9fc!important}
+body.pdf-generating #paymentGate,body.pdf-generating .bar,body.pdf-generating #done,body.pdf-generating #form .actions,body.pdf-generating #errsum,body.pdf-generating .ftr{display:none!important}
+body.pdf-generating .pdf-page{max-width:760px;margin:0 auto;background:#f4f9fc}
+body.pdf-generating .sec,body.pdf-generating .f,body.pdf-generating .proj{break-inside:avoid;page-break-inside:avoid}
 </style></head><body>
+<div class="pdf-page">
 <header class="hero"><div class="hero-in">
   <div class="lbox"><svg viewBox="0 0 64 46"><path d="M8 43 V20 L32 4 L56 20 V43 Z" fill="none" stroke="#0B2A4A" stroke-width="3" stroke-linejoin="round"/><path d="M14 29 Q22 21 30 29 Q22 37 14 29Z" fill="#3BA7E5"/><path d="M34 29 Q42 21 50 29 Q42 37 34 29Z" fill="#3BA7E5"/><circle cx="23" cy="29" r="2.8" fill="#0B2A4A"/><circle cx="43" cy="29" r="2.8" fill="#0B2A4A"/></svg><span>Invierte<b>Despierto</b></span></div>
   <div class="eyebrow">Formulario de diagnóstico</div>
@@ -113,10 +118,13 @@ button:focus-visible,.btn:focus-visible{outline:2px solid var(--accent);outline-
     <p class="contact" id="contact"></p>
     <div class="actions" style="padding:0">
       <span class="saved" id="copymsg" role="status"></span>
+      <a class="btn ghost" id="download-pdf" href="#" hidden>Descargar copia del formulario en PDF</a>
     </div>
     <pre id="out" tabindex="0"></pre>
   </div>
 </div>
+</div>
+<script src="/vendor/html2pdf.bundle.min.js"></script>
 <script>
 const WHATSAPP = "56933167592";            // ej: "56912345678" (sin +)
 const EMAIL = "contacto@inviertedespierto.cl";
@@ -235,6 +243,22 @@ let nProj = 3; let FILES = [];
 const pmode = ()=> (form.querySelector('input[name=pmode]:checked')||{}).value||"w";
 function plan(){ const v=(form.querySelector('input[name="plan"]:checked')||{}).value||""; return /^Informe Detallado/.test(v)?"detallado":(/^Informe Esencial/.test(v)?"esencial":""); }
 function blobToBase64(blob){ return new Promise((ok,err)=>{ const r=new FileReader(); r.onload=()=>{ ok(String(r.result||"").split(",")[1]||""); }; r.onerror=()=>err(new Error("No se pudo leer el archivo.")); r.readAsDataURL(blob); }); }
+async function createFormPdf(){
+  if(typeof window.html2pdf!=="function") throw new Error("No se pudo cargar el generador de PDF. Recarga la página e inténtalo de nuevo.");
+  document.body.classList.add("pdf-generating");
+  try{
+    if(document.fonts?.ready) await document.fonts.ready;
+    const worker=window.html2pdf().set({
+      margin:[10,10,12,10],
+      image:{type:"jpeg",quality:.92},
+      html2canvas:{scale:1.4,useCORS:true,backgroundColor:"#f4f9fc",scrollY:0,windowWidth:760},
+      jsPDF:{unit:"mm",format:"a4",orientation:"portrait"},
+      pagebreak:{mode:["css","legacy"],avoid:[".sec",".f",".proj"]}
+    }).from(document.querySelector(".pdf-page")).toPdf();
+    const pdf=await worker.get("pdf");
+    return pdf.output("blob");
+  }finally{ document.body.classList.remove("pdf-generating"); }
+}
 function applyMode(){ const m=pmode(); document.getElementById("wbox").hidden = m==="a"; document.getElementById("abox").hidden = m==="w"; }
 function fmtSize(b){ return b>1048576 ? (b/1048576).toFixed(1)+" MB" : Math.max(1,Math.round(b/1024))+" KB"; }
 function drawFiles(){ document.getElementById("flist").innerHTML = FILES.map((f,i)=>`<li><span>${esc(f.name)}</span><small>${fmtSize(f.size)} · <button type="button" class="rm" data-rf="${i}">Quitar</button></small></li>`).join(""); refresh(); }
@@ -310,21 +334,30 @@ form.addEventListener("submit", async e=>{
   const txt=summary();
   const sendButton=form.querySelector('button[type="submit"]');
   const saved=document.getElementById("saved");
-  sendButton.disabled=true; sendButton.textContent="Enviando…"; saved.textContent="Enviando respuestas y documentos…";
+  const done=document.getElementById("done");
+  const files=[]; let filesBytes=0;
+  sendButton.disabled=true; sendButton.textContent="Preparando PDF…"; saved.textContent="Generando el PDF del formulario…";
   try{
-    const files=[]; let total=0;
+    const pdfBlob=await createFormPdf();
+    if(pdfBlob.size>8*1024*1024) throw new Error("El PDF generado supera 8 MB. Reduce las respuestas o la cantidad de proyectos e inténtalo de nuevo.");
+    const pdfBase64=await blobToBase64(pdfBlob);
     for(const f of FILES){ if(!f.file) continue;
       if(f.size>8*1024*1024) throw new Error(`El archivo "${f.name}" supera los 8 MB.`);
-      total+=f.size; if(total>25*1024*1024) throw new Error("Los adjuntos superan el máximo total de 25 MB.");
-      files.push({name:f.file.name,type:f.file.type,base64:await blobToBase64(f.file)}); }
+      filesBytes+=f.size;
+      if(filesBytes+pdfBlob.size>25*1024*1024) throw new Error("El PDF y los documentos adjuntos superan 25 MB en total. Reduce los adjuntos e inténtalo de nuevo.");
+      files.push({name:f.file.name,type:f.file.type,base64:await blobToBase64(f.file)});
+    }
+    sendButton.textContent="Enviando correo…"; saved.textContent="Adjuntando el PDF y enviando tus respuestas al equipo…";
     const response=await fetch("/api/formulario/enviar",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},
-      body:JSON.stringify({orderRef:PAID_ORDER,planKey:selectedPlan,customerName:document.getElementById("nombre").value.trim(),customerEmail:document.getElementById("email").value.trim(),answers:txt,files})});
+      body:JSON.stringify({orderRef:PAID_ORDER,planKey:selectedPlan,customerName:document.getElementById("nombre").value.trim(),customerEmail:document.getElementById("email").value.trim(),answers:txt,pdfBase64,files})});
     const data=await response.json().catch(()=>({}));
     if(!response.ok||!data.sent) throw new Error(data.error||"No se pudo enviar el formulario.");
     form.style.display="none"; document.querySelector(".bar").style.display="none";
-    const done=document.getElementById("done");
-    done.innerHTML=`<h3>¡Formulario recibido!</h3><p class="contact">Recibimos tus respuestas${files.length?` y ${files.length} ${files.length===1?"documento":"documentos"}`:""}. Si necesitamos algo más, te escribiremos a tu correo.</p><p class="contact">El plazo de entrega de tu informe empieza desde la recepción de este formulario. Si tienes dudas, escríbenos a <a href="mailto:${EMAIL}">${EMAIL}</a> o por WhatsApp al +56 9 3316 7592.</p>`;
-    done.hidden=false; done.scrollIntoView({behavior:"smooth",block:"start"});
+    const safeOrderRef=PAID_ORDER.replace(/[^a-z0-9-]/gi,"");
+    const downloadUrl=URL.createObjectURL(pdfBlob);
+    done.innerHTML=`<h3>¡Formulario recibido!</h3><p class="contact">Generamos el PDF y lo enviamos junto con tus respuestas${files.length?` y ${files.length} ${files.length===1?"documento":"documentos"}`:""} al equipo de Invierte Despierto. El plazo de entrega comienza desde la recepción.</p><p class="contact">Si tienes dudas, escríbenos a <a href="mailto:${EMAIL}">${EMAIL}</a> o por WhatsApp al +56 9 3316 7592.</p>`;
+    const download=document.createElement("a"); download.className="btn ghost"; download.id="download-pdf"; download.href=downloadUrl; download.download=`Formulario-Invierte-Despierto-${safeOrderRef}.pdf`; download.textContent="Descargar copia del formulario en PDF";
+    done.appendChild(download); done.hidden=false; done.scrollIntoView({behavior:"smooth",block:"start"});
     try{localStorage.removeItem(KEY);}catch{}
   }catch(err){
     es.hidden=false; es.textContent=err.message+" Tus respuestas permanecen en esta página; vuelve a intentar.";
