@@ -2,7 +2,7 @@ const crypto = require('node:crypto');
 const Order = require('../models/Order');
 
 const PLANS = Object.freeze({
-  esencial: { name: 'Informe Esencial', title: 'Informe Esencial · Invierte Despierto', amount: 200, returnPath: '/formulario.html' },
+  esencial: { name: 'Informe Esencial', title: 'Informe Esencial · Invierte Despierto', amount: 99900, returnPath: '/formulario.html' },
   detallado: { name: 'Informe Detallado', title: 'Informe Detallado · Invierte Despierto', amount: 149000, returnPath: '/formulario.html' },
 });
 const FALLBACK_PATH = '/index.html#precio';
@@ -119,6 +119,7 @@ async function createCheckoutPreference(planKey, publicBaseUrl) {
       preferenceId: data.id,
       providerStatus: data.status,
       initPointHost: urlHost(data.init_point),
+      body: data,
       error: response.ok ? undefined : { code: data.error, message: data.message },
     });
     if (!response.ok) {
