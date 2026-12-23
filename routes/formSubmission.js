@@ -9,6 +9,7 @@ const MAX_FILES = 8;
 const MAX_FILE_BYTES = 8 * 1024 * 1024;
 const MAX_TOTAL_BYTES = 25 * 1024 * 1024;
 const MAX_REQUEST_BYTES = 36 * 1024 * 1024;
+const MAX_PDF_BYTES = 8 * 1024 * 1024;
 const ALLOWED_TYPES = new Set([
   'application/pdf',
   'image/jpeg',
@@ -57,12 +58,30 @@ async function readJsonBody(req) {
   }
 }
 
-function getAttachments(files) {
+function getPdfBuffer(encodedPdf) {
+  if (typeof encodedPdf !== 'string' || encodedPdf.length === 0) {
+    throw httpError(400, 'Falta el PDF generado del formulario.');
+  }
+  if (encodedPdf.length > Math.ceil(MAX_PDF_BYTES * 4 / 3) + 8 || !/^[A-Za-z0-9+/]+={0,2}$/.test(encodedPdf)) {
+    throw httpError(413, 'El PDF es inválido o supera el límite de 8 MB.');
+  }
+  const pdf = Buffer.from(encodedPdf, 'base64');
+  if (pdf.length > MAX_PDF_BYTES) {
+    throw httpError(413, 'El PDF supera el límite de 8 MB.');
+  }
+  if (pdf.length < 5 || pdf.subarray(0, 5).toString('ascii') !== '%PDF-') {
+    throw httpError(400, 'El archivo recibido no es un PDF válido.');
+  }
+  return pdf;
+}
+
+function getAttachments(files, pdfBytes = 0) {
   if (files === undefined || files === null) return [];
   if (!Array.isArray(files)) throw httpError(400, 'Los adjuntos tienen un formato inválido.');
   if (files.length > MAX_FILES) throw httpError(413, `Puedes adjuntar como máximo ${MAX_FILES} archivos.`);
 
-  let total = 0;
+  let total = pdfBytes;
+  if (total > MAX_TOTAL_BYTES) throw httpError(413, 'El PDF supera el máximo total de adjuntos de 25 MB.');
   const attachments = [];
   for (const file of files) {
     const name = typeof file?.name === 'string' ? file.name : '';
@@ -99,7 +118,7 @@ function maskEmail(email) {
   return `${localPart.slice(0, 1)}***@${domain}`;
 }
 
-async function sendEmailWithAttachments({ settings, orderRef, customerName, customerEmail, planName, answers, attachments, traceId }) {
+async function sendEmailWithAttachments({ settings, orderRef, customerName, customerEmail, planName, answers, pdf, attachments, traceId }) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 25000);
   try {
@@ -122,12 +141,16 @@ async function sendEmailWithAttachments({ settings, orderRef, customerName, cust
           `Correo del cliente: ${customerEmail}`,
           `Informe: ${planName}`,
           `Orden: ${orderRef}`,
-          `Adjuntos: ${attachments.length}`,
+          `Documentos adicionales: ${attachments.length}`,
           '',
+          'Se adjunta el PDF generado con el formulario completo.',
           'Respuestas del formulario:',
           answers,
         ].join('\n'),
-        ...(attachments.length ? { attachments } : {}),
+        attachments: [
+          { filename: `Formulario-Invierte-Despierto-${orderRef}.pdf`, content: pdf.toString('base64') },
+          ...attachments,
+        ],
       }),
     });
     const result = await response.json().catch(() => ({}));
@@ -182,8 +205,10 @@ async function handleFormSubmission(req, res) {
       return json(res, 400, { error: 'El contenido del formulario está vacío o supera el límite permitido.' });
     }
 
+    phase = 'validate_pdf';
+    const pdf = getPdfBuffer(payload.pdfBase64);
     phase = 'validate_attachments';
-    const attachments = getAttachments(payload.files);
+    const attachments = getAttachments(payload.files, pdf.length);
 
     phase = 'verify_paid_order';
     if (Order.db.readyState !== 1) {
@@ -220,6 +245,7 @@ async function handleFormSubmission(req, res) {
       customerEmail,
       planName: order.plan.name,
       answers,
+      pdf,
       attachments,
       traceId,
     });
@@ -232,7 +258,8 @@ async function handleFormSubmission(req, res) {
       recipient: RECIPIENT,
       replyTo: maskEmail(customerEmail),
       messageId,
-      attachmentCount: attachments.length,
+      attachmentCount: attachments.length + 1,
+      pdfBytes: pdf.length,
     });
     return json(res, 200, { sent: true, recipient: RECIPIENT, traceId });
   } catch (error) {
