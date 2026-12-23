@@ -21,6 +21,7 @@ routes/formSubmission.js      Formulario de diagnóstico vía Resend
 models/Order.js               Orden en MongoDB (colección invierte_despierto_orders)
 public/index.html             Landing y botones de pago
 public/formulario.html        Formulario habilitado solo con orden pagada
+vendor/html2pdf.bundle.min.js Generación local del PDF del formulario
 ```
 
 ## Endpoints
@@ -30,7 +31,7 @@ public/formulario.html        Formulario habilitado solo con orden pagada
 | `POST` | `/api/checkout/esencial` · `/api/checkout/detallado` | Crea la orden y la preferencia; responde `checkout_url`. |
 | `POST` | `/webhooks/mercadopago` | Webhook de Mercado Pago (`https://inviertedespierto.cl/webhooks/mercadopago`). |
 | `GET` | `/api/orders/invierte-<plan>-<uuid>/status` | `authorized: true` solo con pago aprobado confirmado por webhook. |
-| `POST` | `/api/formulario/enviar` | JSON `{orderRef, planKey, customerName, customerEmail, answers, files[]}`; adjuntos en base64 (máx. 8 archivos, 8 MB c/u, 25 MB total; PDF, imágenes, Word, Excel). |
+| `POST` | `/api/formulario/enviar` | JSON `{orderRef, planKey, customerName, customerEmail, answers, pdfBase64, files[]}`; `pdfBase64` es obligatorio. El PDF se genera en el navegador (máx. 8 MB) y se envía con los adjuntos adicionales (máx. 8 archivos, 8 MB c/u; conjunto hasta 25 MB; PDF, imágenes, Word, Excel). |
 | `GET` | `/health` | Salud del servicio (200 con MongoDB conectado). |
 
 ## Despliegue en Render
@@ -55,7 +56,7 @@ Usa una base de datos distinta a la de Impulsa Ideas (por ejemplo `inviertedespi
 
 ## Resend
 
-El formulario de diagnóstico se envía a `CONTACT_EMAIL` (en producción `contacto@inviertedespierto.cl`) con `RESEND_FROM_EMAIL` como remitente (debe pertenecer a un dominio verificado en Resend), `reply_to` con el correo del cliente y los adjuntos. Antes de enviar, el servidor vuelve a verificar en MongoDB que la orden esté pagada y que el plan coincida.
+El formulario de diagnóstico genera una copia PDF visual del formulario rellenado y la envía adjunta junto con las respuestas y documentos seleccionados a `CONTACT_EMAIL` (en producción `contacto@inviertedespierto.cl`) con `RESEND_FROM_EMAIL` como remitente (debe pertenecer a un dominio verificado en Resend), `reply_to` con el correo del cliente y los adjuntos. Antes de enviar, el servidor vuelve a verificar en MongoDB que la orden esté pagada y que el plan coincida.
 
 ## Publicar en Git y Render
 
@@ -73,5 +74,5 @@ No se incluyen credenciales reales en Git. El proyecto queda apuntado a producci
 - [ ] Botones de precio redirigen al checkout de Mercado Pago (`www.mercadopago.cl`).
 - [ ] Pago real de bajo monto: webhook recibido, orden `paid`, formulario habilitado.
 - [ ] Pago rechazado o pendiente no habilita el formulario.
-- [ ] Formulario con adjuntos llega a `CONTACT_EMAIL`.
+- [ ] Correo del formulario incluye el PDF visual completado y los adjuntos adicionales en `CONTACT_EMAIL`.
 - [ ] Probar en computador y móvil.
