@@ -34,7 +34,7 @@ const MP_ENVIRONMENT = (process.env.MP_ENVIRONMENT || '').trim().toLowerCase();
 const testGateRequested = (process.env.PAYMENT_GATE_TEST_BYPASS || '').trim().toLowerCase() === 'true';
 
 // Dominios permitidos para FRONTEND_BASE_URL. Se puede ampliar con ALLOWED_FRONTEND_HOSTS (separados por coma).
-const DEFAULT_ALLOWED_HOSTS = ['inviertedespierto.cl', 'www.inviertedespierto.cl', 'prod-invierte-despierto.onrender.com'];
+const DEFAULT_ALLOWED_HOSTS = ['inviertedespierto.cl', 'www.inviertedespierto.cl', 'inviertedespierto.onrender.com', 'prod-invierte-despierto.onrender.com'];
 const ALLOWED_FRONTEND_HOSTS = new Set(
   (process.env.ALLOWED_FRONTEND_HOSTS || DEFAULT_ALLOWED_HOSTS.join(','))
     .split(',').map((host) => host.trim().toLowerCase()).filter(Boolean)
@@ -72,8 +72,7 @@ function isAllowedFrontendBaseUrl(value) {
 function isMercadoPagoWebhookUrl(value) {
   try {
     const parsed = new URL(value);
-    const frontend = new URL(explicitFrontendBaseUrl);
-    return parsed.protocol === 'https:' && parsed.origin === frontend.origin &&
+    return parsed.protocol === 'https:' &&
       parsed.pathname === '/webhooks/mercadopago' && !parsed.search && !parsed.hash;
   } catch { return false; }
 }
@@ -85,7 +84,7 @@ if (
   !explicitFrontendBaseUrl || !isAllowedFrontendBaseUrl(explicitFrontendBaseUrl) ||
   !emailConfigured || !(process.env.CONTACT_EMAIL || '').trim()
 ) {
-  console.error(`Production config incomplete: require APP_ENV/NODE_ENV=production, MP_ENVIRONMENT=production, a valid APP_USR- Access Token from Mercado Pago Production credentials, MONGODB_URI, MP_WEBHOOK_SECRET, HTTPS MP_WEBHOOK_URL on the same origin as FRONTEND_BASE_URL ending /webhooks/mercadopago, a valid Resend API key/from address, CONTACT_EMAIL and FRONTEND_BASE_URL with one of these hosts: ${[...ALLOWED_FRONTEND_HOSTS].join(', ')}.`);
+  console.error(`Production config incomplete: require APP_ENV/NODE_ENV=production, MP_ENVIRONMENT=production, a valid APP_USR- Access Token from Mercado Pago Production credentials, MONGODB_URI, MP_WEBHOOK_SECRET, an HTTPS MP_WEBHOOK_URL ending /webhooks/mercadopago, a valid Resend API key/from address, CONTACT_EMAIL and FRONTEND_BASE_URL with one of these hosts: ${[...ALLOWED_FRONTEND_HOSTS].join(', ')}.`);
   process.exit(1);
 }
 
